@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FSSAI Checker</title>
+<meta name="description" content="Check Indian food labels and FSSAI licence numbers in seconds, with a small AI helper.">
+<meta name="theme-color" content="#1d6b3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d6b3a'/%3E%3Cpath d='M18 33l10 10 19-22' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i></div>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span>FSSAI<b>Checker</b></span>
+  </div>
+  <a class="official" href="https://foscos.fssai.gov.in/" target="_blank" rel="noopener">Official FSSAI portal &#8599;</a>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Free &middot; no sign-up</p>
+    <h1>Is this food label <em>complete</em>?</h1>
+    <p class="lead">Check an FSSAI licence number and the main items on any Indian food label in seconds. Stuck? Ask the small AI helper.</p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Tools">
+    <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Licence<span class="hide-sm"> number</span></span>
+    </button>
+    <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span>Label<span class="hide-sm"> checker</span></span>
+    </button>
+    <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 5h14v15H5z M5 10h14 M9 3v4 M15 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span>Expiry<span class="hide-sm"> tracker</span></span>
+    </button>
+  </div>
+
+  <!-- ===== TAB 1 ===== -->
+  <section id="p1" role="tabpanel" aria-labelledby="t1">
+    <div class="card">
+      <label for="lic">FSSAI licence / registration number <span class="hint">14 digits</span></label>
+      <textarea id="lic" class="short" rows="3" autocomplete="off" spellcheck="false" maxlength="2000" placeholder="e.g. 10012345678901"></textarea>
+      <div class="actions">
+        <button class="btn" id="go1">Check number</button>
+        <button class="btn ghost" id="clr1">Clear</button>
+      </div>
+      <p class="note">Paste many numbers (one per line, or separated by commas) to check them all at once.</p>
+    </div>
+    <div id="out1" aria-live="polite"></div>
+    <div class="card soft">
+      <h2>Want to be sure it is real?</h2>
+      <p class="note">This tool only checks that a number is <b>well-formed</b>. It cannot tell if a licence is genuine or still valid. Confirm that on the official portal:
+        <a href="https://foscos.fssai.gov.in/" target="_blank" rel="noopener">foscos.fssai.gov.in</a>.</p>
+    </div>
+  </section>
+
+  <!-- ===== TAB 2 ===== -->
+  <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <div class="card">
+      <label for="lab">Paste the text printed on the product label</label>
+      <textarea id="lab" placeholder="Product name, ingredients, nutrition facts, manufacturer address, FSSAI number, batch no., best before..."></textarea>
+      <div class="actions">
+        <button class="btn" id="go2">Check label</button>
+        <button class="btn ghost" id="sample">Try a sample</button>
+        <button class="btn ghost" id="clr2">Clear</button>
+      </div>
+      <p class="note">Works on pasted text. It looks for the main items an Indian food label should show. It is a quick checklist, not a legal approval.</p>
+    </div>
+    <div id="out2" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== TAB 3 ===== -->
+  <section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <div class="card">
+      <h2>Track when a licence expires</h2>
+      <p class="note" style="margin-top:4px">An FSSAI number does not contain its expiry date, and this tool cannot look it up. Copy the <b>"Valid up to"</b> date from the certificate (or from your FoSCoS account) and add it here.</p>
+      <div class="grid">
+        <div>
+          <label for="expNum">Licence number <span class="hint">optional</span></label>
+          <input type="text" id="expNum" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="14 digits">
+        </div>
+        <div>
+          <label for="expName">Name <span class="hint">optional</span></label>
+          <input type="text" id="expName" autocomplete="off" maxlength="60" placeholder="e.g. Kanpur factory">
+        </div>
+        <div>
+          <label for="expMode">I know the</label>
+          <select id="expMode">
+            <option value="exp">Expiry date (best)</option>
+            <option value="iss">Issue date + validity</option>
+          </select>
+        </div>
+        <div id="boxExp">
+          <label for="expDate">Expiry date</label>
+          <input type="date" id="expDate">
+        </div>
+        <div id="boxIss" hidden>
+          <label for="issDate">Issue date</label>
+          <input type="date" id="issDate">
+        </div>
+        <div id="boxYrs" hidden>
+          <label for="expYears">Valid for</label>
+          <select id="expYears">
+            <option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option>
+            <option value="4">4 years</option><option value="5" selected>5 years</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="expAdd">Add to my list</button>
+      </div>
+      <p class="note err" id="expErr" role="alert" hidden></p>
+    </div>
+
+    <div id="expList" aria-live="polite"></div>
+
+    <div class="card soft">
+      <h2>Renewing?</h2>
+      <p class="note">Renewal rules, timelines and late fees can change, so check the latest on
+        <a href="https://foscos.fssai.gov.in/" target="_blank" rel="noopener">foscos.fssai.gov.in</a> before you apply.
+        Your list is saved only in this browser, on this device.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    Independent tool. Not affiliated with FSSAI. Always confirm with the official FSSAI regulations.
+  </footer>
+</main>
+
+<!-- ===== Draggable AI helper ===== -->
+<button id="aiFab" class="fab" aria-label="Open AI helper" aria-expanded="false" title="AI helper (drag me anywhere)">
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></svg>
+</button>
+
+<section id="aiPanel" class="panel" role="dialog" aria-label="AI helper" hidden>
+  <div class="ph">
+    <div><b>FSSAI Helper</b><small>Small AI &middot; short answers</small></div>
+    <button class="x" id="aiClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="msgs" id="aiMsgs" aria-live="polite"></div>
+  <div class="chips" id="aiChips">
+    <button>What must a food label show?</button>
+    <button>Licence vs registration?</button>
+    <button>What is the veg / non-veg mark?</button>
+  </div>
+  <form class="pf" id="aiForm" autocomplete="off">
+    <input id="aiInput" type="text" maxlength="500" placeholder="Ask about FSSAI or labels..." aria-label="Your question">
+    <button class="send" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg></button>
+  </form>
+</section>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
