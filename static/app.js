@@ -29,28 +29,73 @@
     if (n === '12345678901234' || n === '01234567890123') issues.push('Looks like a sample number.');
     return { num: n, ok: issues.length === 0, issues: issues };
   }
-  $('go1').onclick = function () {
-    var parts = $('lic').value.split(/[\n,;]+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 100);
-    if (!parts.length) { $('out1').innerHTML = ''; return; }
+  /* verification status is saved in this browser: 'yes' = verified, 'no' = not found on portal */
+  var PORTAL = 'https://foscos.fssai.gov.in/';
+  function getVer() { try { return JSON.parse(store('fssai_ver') || '{}') || {}; } catch (_) { return {}; } }
+  function setVer(num, v) {
+    var all = getVer();
+    if (v) all[num] = { s: v, t: Date.now() }; else delete all[num];
+    store('fssai_ver', JSON.stringify(all));
+  }
+  function verPill(num) {
+    var v = getVer()[num];
+    if (v && v.s === 'yes') return '<span class="pill ok">&#10003; FSSAI Verified</span>';
+    if (v && v.s === 'no') return '<span class="pill bad">&#10005; Fake</span>';
+    return '<span class="pill warn">Not checked yet</span>';
+  }
+  function renderLic(parts) {
     var html = '<div class="card">';
     parts.forEach(function (p) {
       var r = checkNumber(p);
-      html += '<div class="row"><div><b>' + esc(r.num || p) + '</b><small>' +
-        (r.ok ? 'Format looks valid. Now confirm it on the official portal.' : esc(r.issues.join(' '))) +
-        '</small></div><span class="pill ' + (r.ok ? 'ok' : 'bad') + '">' + (r.ok ? '&#10003; Format OK' : '&#10005; Invalid') + '</span></div>' +
-        (r.ok ? '<button class="mini track" data-num="' + esc(r.num) + '">Track expiry for this number</button>' : '');
+      var v = r.ok ? getVer()[r.num] : null;
+      var msg = !r.ok ? esc(r.issues.join(' '))
+        : v && v.s === 'yes' ? 'Confirmed genuine on the official portal on ' + new Date(v.t).toLocaleDateString() + '.'
+        : v && v.s === 'no' ? 'Marked FAKE: this number was not found on the official portal. Do not trust it.'
+        : 'Format is fine, but it is not checked yet. Tap "Check on FoSCoS", then mark it Verified or Fake.';
+      html += '<div class="row"><div><b>' + esc(r.num || p) + '</b><small>' + msg + '</small></div>' +
+        '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">' +
+        (r.ok ? verPill(r.num) : '<span class="pill bad">&#10005; Fake</span>') + '</span></div>';
+      if (r.ok) {
+        html += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px">' +
+          '<button class="mini vfy" data-num="' + esc(r.num) + '">Check on FoSCoS (copies number)</button>' +
+          '<button class="mini setv" data-num="' + esc(r.num) + '" data-v="yes">Mark Verified &#10003;</button>' +
+          '<button class="mini setv" data-num="' + esc(r.num) + '" data-v="no">Mark Fake &#10005;</button>' +
+          (v ? '<button class="mini setv" data-num="' + esc(r.num) + '" data-v="">Reset</button>' : '') +
+          '<button class="mini track" data-num="' + esc(r.num) + '">Track expiry for this number</button></div>';
+      }
     });
     $('out1').innerHTML = html + '</div>';
+  }
+  var lastParts = [];
+  $('go1').onclick = function () {
+    lastParts = $('lic').value.split(/[\n,;]+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 100);
+    if (!lastParts.length) { $('out1').innerHTML = ''; return; }
+    renderLic(lastParts);
   };
   $('out1').addEventListener('click', function (e) {
     var b = e.target.closest('.track');
-    if (!b) return;
-    $('expNum').value = b.getAttribute('data-num');
-    show(3);
-    $('expDate').focus();
+    if (b) {
+      $('expNum').value = b.getAttribute('data-num');
+      show(3);
+      $('expDate').focus();
+      return;
+    }
+    b = e.target.closest('.vfy');
+    if (b) {
+      var num = b.getAttribute('data-num');
+      try { navigator.clipboard.writeText(num); } catch (_) {}
+      window.open(PORTAL, '_blank', 'noopener');
+      b.textContent = 'Number copied. Paste it on the portal, then come back';
+      return;
+    }
+    b = e.target.closest('.setv');
+    if (b) {
+      setVer(b.getAttribute('data-num'), b.getAttribute('data-v'));
+      renderLic(lastParts);
+    }
   });
   $('lic').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('go1').click(); });
-  $('clr1').onclick = function () { $('lic').value = ''; $('out1').innerHTML = ''; };
+  $('clr1').onclick = function () { $('lic').value = ''; lastParts = []; $('out1').innerHTML = ''; };
 
   /* ================= label checker (keyword rules) ================= */
   var RULES = [
